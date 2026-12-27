@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-bus-mcp"
+version = "0.1.0"
+description = "Minimal local stdio MCP server backed by SQLite (WAL) for coordinating CLI coding agents"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.2.0",
+]
+
+[project.scripts]
+agent-bus-mcp = "agent_bus_mcp.server:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_bus_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
