@@ -149,6 +149,19 @@ Run `agy` (implementer) in terminal 1 and `codex` (reviewer) in terminal 2:
 
 4. **Implementer (`agy`) receives message `id=2`, applies the fix, and posts again** (passing `after_id=2` on its next `wait_for_message("review_feedback", after_id=2)` call) until `codex` approves.
 
+## Tips: Multi-Project Isolation & Fresh Sessions
+
+- **Running across multiple repos in parallel:** By default, all sessions share `~/.local/share/agent-bus/bus.db`. To prevent messages from mixing between projects, either namespace your channel names (for example, `myrepo:story_ready` and `myrepo:review_feedback`) or set `AGENT_BUS_DB_PATH` to a project-specific SQLite file.
+- **Starting a fresh session:** Calling `wait_for_message(..., after_id=0)` replays any older messages still stored in `bus.db` from previous runs. Before starting a new session on a reused channel, clear old messages with:
+
+  ```bash
+  # Clear all messages
+  sqlite3 ~/.local/share/agent-bus/bus.db "DELETE FROM messages;"
+
+  # Or clear a single channel
+  sqlite3 ~/.local/share/agent-bus/bus.db "DELETE FROM messages WHERE channel = 'story_ready';"
+  ```
+
 ## Environment Variables
 
 | Variable | Default | Description |
