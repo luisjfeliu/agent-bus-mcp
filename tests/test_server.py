@@ -12,8 +12,21 @@ import pytest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+from agent_bus_mcp import server as server_module
 from agent_bus_mcp.db import DEFAULT_DB_PATH, fetch_next_message, get_db_path, init_db, insert_message
 from agent_bus_mcp.server import send_message, wait_for_message
+
+
+def test_wait_for_message_clamps_timeout_to_max(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_path = tmp_path / "bus.db"
+    monkeypatch.setenv("AGENT_BUS_DB_PATH", str(db_path))
+    monkeypatch.setattr(server_module, "MAX_TIMEOUT_SEC", 0.2)
+    init_db(db_path)
+
+    result = json.loads(asyncio.run(wait_for_message("empty", after_id=0, timeout_sec=300)))
+    assert result == {"status": "timeout", "message": None}
 
 
 def test_default_db_path(monkeypatch: pytest.MonkeyPatch) -> None:

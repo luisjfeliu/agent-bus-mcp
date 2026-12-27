@@ -18,6 +18,7 @@ except ModuleNotFoundError:
 from agent_bus_mcp.db import fetch_next_message, get_db_path, init_db, insert_message
 
 POLL_INTERVAL_SEC = 0.5
+MAX_TIMEOUT_SEC = 60.0
 
 
 def configure_logging() -> logging.Logger:
@@ -116,14 +117,15 @@ async def wait_for_message(
             last message you received on this channel to avoid re-reading history.
             Defaults to 0.
         timeout_sec: Maximum seconds to wait before returning a clean timeout
-            response. Defaults to 45.
+            response (clamped to 0..60 seconds so the MCP host never kills the
+            tool call). Defaults to 45.
 
     Returns:
         JSON string with `{"status": "ok", "message": {"id", "sender", "channel",
         "payload", "created_at"}}` when a message is found, or
         `{"status": "timeout", "message": null}` if the timeout is reached.
     """
-    effective_timeout = max(0.0, float(timeout_sec))
+    effective_timeout = min(max(0.0, float(timeout_sec)), MAX_TIMEOUT_SEC)
     deadline = time.monotonic() + effective_timeout
     logger.info(
         "wait_for_message: channel=%r after_id=%d timeout_sec=%.1f",
