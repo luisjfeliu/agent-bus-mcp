@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from pathlib import Path
 import sqlite3
+import subprocess
 import sys
 
 import pytest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from agent_bus_mcp import server as server_module
+from agent_bus_mcp import __version__, server as server_module
 from agent_bus_mcp.db import DEFAULT_DB_PATH, fetch_next_message, get_db_path, init_db, insert_message
 from agent_bus_mcp.server import send_message, wait_for_message
 
@@ -176,3 +178,42 @@ def test_stdio_mcp_end_to_end_between_two_clients(tmp_path: Path) -> None:
                 assert timeout_data == {"status": "timeout", "message": None}
 
     asyncio.run(run_e2e())
+
+
+@pytest.mark.parametrize("flag", ["--help", "-h"])
+def test_cli_help_does_not_initialize_db(tmp_path: Path, flag: str) -> None:
+    db_path = tmp_path / "should_not_exist.db"
+    env = os.environ.copy()
+    env["AGENT_BUS_DB_PATH"] = str(db_path)
+
+    proc = subprocess.run(
+        [sys.executable, "-m", "agent_bus_mcp", flag],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert proc.returncode == 0
+    assert "usage:" in proc.stdout.lower()
+    assert "SQLite WAL stdio MCP server" in proc.stdout
+    assert not db_path.exists()
+
+
+@pytest.mark.parametrize("flag", ["--version", "-V"])
+def test_cli_version_does_not_initialize_db(tmp_path: Path, flag: str) -> None:
+    db_path = tmp_path / "should_not_exist.db"
+    env = os.environ.copy()
+    env["AGENT_BUS_DB_PATH"] = str(db_path)
+
+    proc = subprocess.run(
+        [sys.executable, "-m", "agent_bus_mcp", flag],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert proc.returncode == 0
+    assert proc.stdout.strip() == f"feliu-agent-bus-mcp {__version__}"
+    assert not db_path.exists()

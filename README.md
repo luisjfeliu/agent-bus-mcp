@@ -1,8 +1,11 @@
 # agent-bus-mcp
+<!-- mcp-name: io.github.luisjfeliu/feliu-agent-bus-mcp -->
 
 A minimal local stdio [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server backed by SQLite in WAL mode (`~/.local/share/agent-bus/bus.db`).
 
 Its primary use case is coordinating two local CLI coding agents—such as **`agy`** (implementer) and **`codex`** (reviewer)—so they can hand off work directly without copy-pasting between terminals.
+
+Published on PyPI as **`feliu-agent-bus-mcp`** (Python import package: `agent_bus_mcp`).
 
 ## Features
 
@@ -12,41 +15,99 @@ Its primary use case is coordinating two local CLI coding agents—such as **`ag
   - `wait_for_message(channel: str, after_id: int = 0, timeout_sec: int = 45)` — polls every `0.5s` for the next unread message on `channel` with `id > after_id`. Returns the message JSON when found, or `{"status": "timeout", "message": null}` cleanly when `timeout_sec` elapses.
 - **Strict stdio hygiene** — all logs go exclusively to `stderr` so `stdout` stays reserved for MCP JSON-RPC traffic.
 
-## Running Locally
+## Installation & Running
 
-### With `uv` (recommended)
+### With `uvx` (recommended, zero-install)
+
+```bash
+uvx feliu-agent-bus-mcp
+```
+
+You can also inspect CLI flags without starting the server or touching the database:
+
+```bash
+uvx feliu-agent-bus-mcp --help
+uvx feliu-agent-bus-mcp --version
+```
+
+### With `pip` / `uv pip`
+
+```bash
+pip install feliu-agent-bus-mcp
+# or
+uv pip install feliu-agent-bus-mcp
+```
+
+Then run via the primary CLI command, the `agent-bus-mcp` alias, or Python module:
+
+```bash
+feliu-agent-bus-mcp
+# alias:
+agent-bus-mcp
+# module:
+python3 -m agent_bus_mcp
+```
+
+### From Source (local development)
 
 ```bash
 git clone https://github.com/luisjfeliu/agent-bus-mcp.git
 cd agent-bus-mcp
 uv sync
-uv run agent-bus-mcp
+uv run feliu-agent-bus-mcp
 ```
 
-Or run from any working directory:
+`uv run agent-bus-mcp` also works as a local alias. To run from any working directory:
 
 ```bash
-uv --directory /absolute/path/to/agent-bus-mcp run agent-bus-mcp
-```
-
-### With `python3`
-
-```bash
-git clone https://github.com/luisjfeliu/agent-bus-mcp.git
-cd agent-bus-mcp
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e .
-python3 -m agent_bus_mcp
+uv --directory /absolute/path/to/agent-bus-mcp run feliu-agent-bus-mcp
 ```
 
 ## Registering in MCP Configs
+
+### Generic MCP Client JSON (Claude Desktop, Claude Code, Cursor, etc.)
+
+```json
+{
+  "mcpServers": {
+    "agent-bus": {
+      "command": "uvx",
+      "args": ["feliu-agent-bus-mcp"]
+    }
+  }
+}
+```
 
 ### Antigravity (`agy`)
 
 Add `agent-bus` to `~/.gemini/config/mcp_config.json`:
 
-#### Using `uv`
+#### Using `uvx` (recommended)
+
+```json
+{
+  "mcpServers": {
+    "agent-bus": {
+      "command": "uvx",
+      "args": ["feliu-agent-bus-mcp"]
+    }
+  }
+}
+```
+
+#### Using a `pip`-installed environment
+
+```json
+{
+  "mcpServers": {
+    "agent-bus": {
+      "command": "feliu-agent-bus-mcp"
+    }
+  }
+}
+```
+
+#### Using a local checkout (`uv`)
 
 ```json
 {
@@ -57,21 +118,8 @@ Add `agent-bus` to `~/.gemini/config/mcp_config.json`:
         "--directory",
         "/absolute/path/to/agent-bus-mcp",
         "run",
-        "agent-bus-mcp"
+        "feliu-agent-bus-mcp"
       ]
-    }
-  }
-}
-```
-
-#### Using `python3`
-
-```json
-{
-  "mcpServers": {
-    "agent-bus": {
-      "command": "/absolute/path/to/agent-bus-mcp/.venv/bin/python3",
-      "args": ["-m", "agent_bus_mcp"]
     }
   }
 }
@@ -82,10 +130,13 @@ Add `agent-bus` to `~/.gemini/config/mcp_config.json`:
 Register via the Codex CLI:
 
 ```bash
-# Using uv
-codex mcp add agent-bus -- uv --directory /absolute/path/to/agent-bus-mcp run agent-bus-mcp
+# Using uvx (recommended)
+codex mcp add agent-bus -- uvx feliu-agent-bus-mcp
 
-# Or using python3 from your virtualenv
+# Using a local checkout with uv
+codex mcp add agent-bus -- uv --directory /absolute/path/to/agent-bus-mcp run feliu-agent-bus-mcp
+
+# Or using python3 from a local virtualenv
 codex mcp add agent-bus -- /absolute/path/to/agent-bus-mcp/.venv/bin/python3 -m agent_bus_mcp
 ```
 
@@ -93,8 +144,8 @@ Or edit `~/.codex/config.toml` directly:
 
 ```toml
 [mcp_servers.agent-bus]
-command = "uv"
-args = ["--directory", "/absolute/path/to/agent-bus-mcp", "run", "agent-bus-mcp"]
+command = "uvx"
+args = ["feliu-agent-bus-mcp"]
 ```
 
 ## Example: `story_ready` -> `review_feedback` Handoff Loop
@@ -175,3 +226,7 @@ Run `agy` (implementer) in terminal 1 and `codex` (reviewer) in terminal 2:
 uv sync
 uv run pytest -v
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

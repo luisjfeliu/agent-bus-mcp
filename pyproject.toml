@@ -1,18 +1,51 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agent-bus-mcp"
+name = "feliu-agent-bus-mcp"
 version = "0.1.0"
-description = "Minimal local stdio MCP server backed by SQLite (WAL) for coordinating CLI coding agents"
+description = "Minimal local SQLite WAL stdio message bus for coordinating CLI coding agents."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
+authors = [
+    { name = "Luis Feliu" },
+]
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "agent",
+    "sqlite",
+    "stdio",
+    "cli",
+    "coordination",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Utilities",
+]
 dependencies = [
     "mcp>=1.2.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/luisjfeliu/agent-bus-mcp"
+Repository = "https://github.com/luisjfeliu/agent-bus-mcp"
+Issues = "https://github.com/luisjfeliu/agent-bus-mcp/issues"
+
 [project.scripts]
+feliu-agent-bus-mcp = "agent_bus_mcp.server:main"
 agent-bus-mcp = "agent_bus_mcp.server:main"
 
 [dependency-groups]
@@ -22,6 +55,32 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agent_bus_mcp"]
+exclude = [
+    "**/.DS_Store",
+    "**/__pycache__",
+    "**/*.py[cod]",
+    "**/*.db",
+    "**/*.db-shm",
+    "**/*.db-wal",
+]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/agent_bus_mcp",
+    "/README.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
+exclude = [
+    "/.gitignore",
+    "**/.DS_Store",
+    "**/__pycache__",
+    "**/*.py[cod]",
+    "**/*.db",
+    "**/*.db-shm",
+    "**/*.db-wal",
+    "**/.env*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

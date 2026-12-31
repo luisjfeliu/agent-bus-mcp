@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import logging
@@ -15,6 +16,7 @@ except ModuleNotFoundError:
     # In official mcp Python SDK >= 2.0, FastMCP was renamed to MCPServer.
     from mcp.server.mcpserver import MCPServer as FastMCP
 
+from agent_bus_mcp import __version__
 from agent_bus_mcp.db import fetch_next_message, get_db_path, init_db, insert_message
 
 POLL_INTERVAL_SEC = 0.5
@@ -43,7 +45,7 @@ def configure_logging() -> logging.Logger:
 logger = configure_logging()
 
 mcp = FastMCP(
-    "agent-bus-mcp",
+    "feliu-agent-bus-mcp",
     instructions=(
         "Local SQLite-backed message bus for coordinating two CLI coding agents "
         "(for example, agy as implementer and codex as reviewer) without copy-pasting "
@@ -157,10 +159,27 @@ async def wait_for_message(
         await asyncio.sleep(min(POLL_INTERVAL_SEC, remaining))
 
 
-def main() -> None:
+def _build_arg_parser() -> argparse.ArgumentParser:
+    """Build the lightweight CLI parser for --help and --version."""
+    parser = argparse.ArgumentParser(
+        description=(
+            "Minimal local SQLite WAL stdio MCP server for coordinating CLI coding agents."
+        )
+    )
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"feliu-agent-bus-mcp {__version__}",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
     """Entry point for the stdio MCP server."""
+    _build_arg_parser().parse_args(argv)
     db_path = init_db(get_db_path())
-    logger.info("Starting agent-bus-mcp stdio server (db=%s)", db_path)
+    logger.info("Starting feliu-agent-bus-mcp stdio server (db=%s)", db_path)
     mcp.run(transport="stdio")
 
 

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.luisjfeliu/feliu-agent-bus-mcp",
+  "title": "Agent Bus MCP",
+  "description": "Minimal local SQLite WAL stdio message bus for coordinating CLI coding agents.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/luisjfeliu/agent-bus-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "feliu-agent-bus-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "AGENT_BUS_DB_PATH",
+          "description": "Custom path for the SQLite WAL database file",
+          "format": "filepath",
+          "isRequired": false,
+          "isSecret": false,
+          "placeholder": "~/.local/share/agent-bus/bus.db"
+        },
+        {
+          "name": "AGENT_BUS_LOG_LEVEL",
+          "description": "Logging verbosity written to stderr",
+          "format": "string",
+          "default": "INFO",
+          "choices": [
+            "DEBUG",
+            "INFO",
+            "WARNING",
+            "ERROR"
+          ],
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
